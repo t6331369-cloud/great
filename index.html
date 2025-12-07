@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Birthday Wish</title>
+    <!-- Font Awesome for WhatsApp Icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* --- Charmik Theme & CSS --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle, #2b1055, #000000);
+            color: white;
+            overflow: hidden; /* To keep scrollbars away for fireworks */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* Canvas for Fireworks */
+        #canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            width: 90%;
+            max-width: 450px;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        /* Magic Text */
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, #fff, #ffd700, #ff00cc, #00ffff);
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px #ffd700; }
+            to { text-shadow: 0 0 20px #ff00cc, 0 0 30px #00ffff; }
+        }
+
+        /* Cake Image */
+        .cake-img {
+            width: 80%;
+            max-width: 250px;
+            margin: 15px auto;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 100, 100, 0.6);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Countdown */
+        .countdown {
+            font-size: 1.2rem;
+            color: #00ffff;
+            margin: 10px 0;
+            font-weight: bold;
+            background: rgba(0,0,0,0.3);
+            padding: 5px 10px;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        /* Input & Button Area */
+        .input-group {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border-radius: 30px;
+            border: 2px solid #ffd700;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+        }
+
+        input::placeholder {
+            color: #ddd;
+        }
+
+        /* WhatsApp Button */
+        .btn-whatsapp {
+            background: linear-gradient(45deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 15px #25D366;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-whatsapp:active {
+            transform: scale(0.95);
+        }
+
+        .btn-whatsapp:hover {
+            box-shadow: 0 0 25px #25D366;
+        }
+
+        /* Overlay to ensure Audio Plays */
+        #start-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: white;
+        }
+
+        #start-btn {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: #ff00cc;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            margin-top: 20px;
+            cursor: pointer;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .hidden { display: none !important; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Start Overlay for Audio Policy -->
+    <div id="start-overlay">
+        <h1>🎁 A Surprise for You!</h1>
+        <p>Click to Open Your Magic Gift</p>
+        <button id="start-btn">OPEN NOW 🎂</button>
+    </div>
+
+    <!-- Fireworks Canvas -->
+    <canvas id="canvas"></canvas>
+
+    <!-- Main Card -->
+    <div class="container">
+        <!-- Wish Header -->
+        <h1 id="wish-text">Create Magic Wish</h1>
+        
+        <!-- Countdown -->
+        <div class="countdown" id="countdown-timer">Time Left: Loading...</div>
+
+        <!-- Cake GIF -->
+        <img src="cake.gif" alt="Birthday Cake" class="cake-img" onerror="this.src='https://media.tenor.com/I7kd8pQ2dO0AAAAC/happy-birthday-cake.gif'">
+
+        <!-- Creator Section -->
+        <div class="input-group">
+            <p style="font-size: 0.9rem; color: #ccc;">👇 Enter your name to wish & share 👇</p>
+            <input type="text" id="nameInput" placeholder="Enter Your Name Here...">
+            
+            <button class="btn-whatsapp" onclick="shareOnWhatsApp()">
+                <i class="fab fa-whatsapp"></i> Share on WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- Audio Player -->
+    <audio id="bg-music" loop>
+        <!-- Ensure birthday.mp3 is in the same folder -->
+        <source src="birthday.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        // --- 1. FIREWORKS LOGIC (3X INTENSITY) ---
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        let w, h, particles = [];
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        class Particle {
+            constructor() {
+                this.x = w / 2;
+                this.y = h / 2;
+                this.vx = random(-5, 5) * 1.5; // Increased speed
+                this.vy = random(-5, 5) * 1.5;
+                this.alpha = 1;
+                this.color = `hsl(${random(0, 360)}, 100%, 50%)`;
+                this.size = random(2, 6);
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.05; // Gravity
+                this.alpha -= 0.01;
+                this.size *= 0.96;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Create Explosion
+        function createFirework(x, y) {
+            // 3X PARTICLES: Increased from typical 30 to 100 per pop
+            for (let i = 0; i < 100; i++) {
+                let p = new Particle();
+                p.x = x;
+                p.y = y;
+                particles.push(p);
+            }
+        }
+
+        function animate() {
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Slower fade for trails
+            ctx.fillRect(0, 0, w, h);
+            ctx.globalCompositeOperation = 'lighter';
+
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) particles.splice(index, 1);
+            });
+
+            // Random Auto Fireworks (High Frequency)
+            if (Math.random() < 0.15) { // 15% chance per frame (high)
+                createFirework(random(0, w), random(0, h/2));
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // --- 2. APP LOGIC ---
+
+        const startBtn = document.getElementById('start-btn');
+        const overlay = document.getElementById('start-overlay');
+        const music = document.getElementById('bg-music');
+        const wishText = document.getElementById('wish-text');
+        const nameInput = document.getElementById('nameInput');
+
+        // Check for URL Parameter (?from=Name)
+        const urlParams = new URLSearchParams(window.location.search);
+        const senderName = urlParams.get('from');
+
+        if (senderName) {
+            // Recipient View
+            wishText.innerHTML = `Happy Birthday!<br><span style="font-size:1.5rem; color:#00ffff">From ${senderName}</span>`;
+            document.title = `Happy Birthday from ${senderName}`;
+        } else {
+            // Creator View
+            wishText.innerHTML = "Create Your Magic<br>Birthday Wish ✨";
+        }
+
+        // Start Button (To enable Audio & Animation)
+        startBtn.addEventListener('click', () => {
+            overlay.classList.add('hidden');
+            music.volume = 1.0;
+            music.play().catch(e => console.log("Audio Error:", e));
+            animate(); // Start Fireworks
+        });
+
+        // Countdown Timer Logic
+        function updateTimer() {
+            const now = new Date();
+            const tomorrow = new Date();
+            tomorrow.setHours(24, 0, 0, 0); // Next midnight
+            const diff = tomorrow - now;
+
+            const hrs = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('countdown-timer').innerText = 
+                `Time Left: ${hrs}h ${mins}m ${secs}s`;
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // --- 3. WHATSAPP SHARE LOGIC ---
+        function shareOnWhatsApp() {
+            const name = nameInput.value.trim();
+            if (!name) {
+                alert("Please enter your name first!");
+                return;
+            }
+
+            // Create base URL (Your Github Link)
+            const baseUrl = window.location.origin + window.location.pathname;
+            // Create final link with parameter
+            const finalLink = `${baseUrl}?from=${encodeURIComponent(name)}`;
+            
+            const message = `*Happy Birthday!* 🎂\n\n${name} has sent you a magical surprise gift! 🎁\n\nOpen quickly to see the magic:\n👇👇👇\n${finalLink}`;
+
+            // Check if Mobile or Desktop for sharing
+            if (navigator.share) {
+                // Native Share (Mobile)
+                navigator.share({
+                    title: 'Happy Birthday Wish',
+                    text: message,
+                    url: finalLink
+                }).catch(console.error);
+            } else {
+                // Desktop/Fallback WhatsApp Link
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+                window.open(waUrl, '_blank');
+            }
+        }
+
+    </script>
+</body>
+</html
